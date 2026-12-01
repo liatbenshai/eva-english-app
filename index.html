@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ff3d7f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="אנגלית של אווה">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>אנגלית של אווה</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a playful stage show for a 9-year-old who loves to dance and sing
+   IDEA: the printed letter sheet come alive; the same 26 coloured, numbered cards, now with sound
+   PICTURE: big spotlit letter card in every game; right answers earn a dance move
+   COLOUR and TYPE: hot pink stage, the seven card colours of the printed sheet; Fredoka for Hebrew and Latin
+   LAYOUT: header with stars and clock, one screen at a time, big touch targets, phone first */
+:root{color-scheme:light dark;--bg:light-dark(#fff6ee,#1c0f1c);--ink:light-dark(#2a1430,#fff3f8);--soft:light-dark(#7a5a78,#d9b9d3);
+--pink:#ff3d7f;--pinkd:light-dark(#d81b60,#ff7aa8);--sun:#ffd23f;--teal:#2A9D8F;--purple:#8E44AD;
+--card:light-dark(#fff,#2c1a2c);--line:light-dark(#f1dbe6,#4a2d48);--dim:light-dark(#efe5ea,#2a1f2c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Fredoka,Arial,sans-serif;overflow-x:clip;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;padding-bottom:env(safe-area-inset-bottom)}
+button{font:inherit;cursor:pointer;border:0;color:inherit;background:none}
+button:focus-visible{outline:4px solid var(--teal);outline-offset:3px}
+.en{direction:ltr;unicode-bidi:isolate}
+header{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:max(10px,env(safe-area-inset-top)) max(4vw,14px) 10px;background:var(--pink);color:#fff}
+header h1{margin:0;font-size:22px;line-height:1.05;font-weight:700}
+.pills{display:flex;gap:8px}
+.pill{background:#fff;color:#d81b60;border-radius:999px;padding:5px 12px;font-weight:600;font-size:16px;white-space:nowrap}
+.steps{display:flex;gap:6px;padding:8px max(4vw,14px);background:var(--pink)}
+.steps span{flex:1;text-align:center;font-size:13px;color:#fff;background:rgba(255,255,255,.22);border-radius:999px;padding:3px 0;white-space:nowrap}
+.steps span.on{background:var(--sun);color:#2a1430;font-weight:600}
+.steps span.done{background:rgba(255,255,255,.55);color:#d81b60}
+main{max-width:860px;margin:auto;padding:18px max(4vw,14px) 40px}
+h2{font-size:30px;line-height:1.08;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--soft);margin:0 0 16px}
+.hero{background:var(--pink);color:#fff;border-radius:28px;padding:22px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;margin-bottom:14px;overflow:hidden;position:relative}
+.hero h2{color:#fff}.hero p{margin:0 0 14px;opacity:.92}
+.hero .cardS{width:120px;transform:rotate(-6deg)}
+.big-btn{display:block;width:100%;background:var(--sun);color:#2a1430;border-radius:22px;padding:16px;font-size:22px;font-weight:700;min-height:60px;box-shadow:0 6px 0 #d99a00}
+.big-btn:active{transform:translateY(3px);box-shadow:0 3px 0 #d99a00}
+.big-btn.pink{background:var(--pink);color:#fff;box-shadow:0 6px 0 #b0124c}
+.big-btn.teal{background:var(--teal);color:#fff;box-shadow:0 6px 0 #1d6f65}
+.ghost{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:10px 18px;min-height:46px;font-weight:500}
+.hero .ghost{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.5);color:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.gbtn{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:14px 10px;min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center}
+.gbtn i{font-style:normal;font-size:34px;line-height:1}.gbtn b{font-size:18px}.gbtn span{font-size:13px;color:var(--soft)}
+.gbtn.off{opacity:.45}
+h3{font-size:20px;margin:22px 0 10px}
+.strip{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:5px}
+.mini{aspect-ratio:1;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;background:var(--dim);color:var(--soft)}
+.mini.on{color:#fff}
+/* the printed-sheet card */
+.cardS{position:relative;border-radius:22px;padding:7px;aspect-ratio:1;display:block}
+.cardS .in{background:#fff;border-radius:16px;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--c);font-size:var(--fs,64px);line-height:1}
+.cardS .no{position:absolute;top:13px;left:16px;font-size:14px;color:#999;font-weight:600}
+.cardS.lock{background:var(--dim)!important}.cardS.lock .in{background:var(--dim);color:var(--soft)}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:10px}
+.board .cardS{--fs:34px;padding:5px;border-radius:16px}.board .cardS .in{border-radius:12px}.board .cardS .no{top:8px;left:10px;font-size:11px}
+.board .cardS.ok{outline:5px solid var(--sun)}.board .cardS.no-ans{opacity:.3}
+.center{text-align:center}
+.spot{display:flex;flex-direction:column;align-items:center;gap:12px;margin:6px 0 18px}
+.spot .cardS{width:min(240px,62vw);--fs:min(110px,28vw)}
+.word{font-size:30px;font-weight:600}
+.move{background:var(--card);border:3px dashed var(--purple);border-radius:20px;padding:12px 18px;font-size:20px;text-align:center}
+.play{background:var(--pink);color:#fff;border-radius:999px;padding:12px 24px;font-size:20px;font-weight:600;min-height:54px}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.opts .cardS{--fs:clamp(36px,10vw,60px)}
+.opts .cardS.ok{outline:6px solid var(--sun)}.opts .cardS.no-ans{opacity:.3}
+.snd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.snd div{display:flex;flex-direction:column;gap:8px}
+.snd .ear{background:var(--card);border:3px solid var(--line);border-radius:22px;aspect-ratio:1.2;font-size:40px}
+.snd .pick{background:var(--teal);color:#fff;border-radius:999px;min-height:48px;font-weight:600;font-size:18px}
+.snd .ear.ok{border-color:var(--sun);background:var(--sun)}
+.moves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.mv{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:14px 8px;min-height:130px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:16px}
+.mv i{font-style:normal;font-size:44px;line-height:1}.mv.ok{border-color:var(--sun);background:color-mix(in srgb,var(--sun) 35%,var(--card))}.mv.no-ans{opacity:.3}
+.tiles{display:flex;justify-content:center;gap:10px;direction:ltr;margin:6px 0 14px}
+.tile{width:clamp(64px,18vw,96px);aspect-ratio:1;border-radius:18px;background:var(--sun);color:#2a1430;font-size:clamp(38px,10vw,58px);font-weight:700}
+.tile.hit{background:var(--pink);color:#fff}
+.pics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.pic{background:var(--card);border:4px solid var(--line);border-radius:22px;aspect-ratio:1;font-size:clamp(44px,12vw,78px)}
+.pic.ok{border-color:var(--sun);background:color-mix(in srgb,var(--sun) 30%,var(--card))}.pic.no-ans{opacity:.3}
+.msg{min-height:34px;text-align:center;font-size:21px;font-weight:600;margin-top:12px;color:var(--pinkd)}
+.floor{height:140px;border-radius:24px;background:#2a1430;position:relative;overflow:hidden;margin-bottom:14px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:28px;font-weight:700}
+.floor .l{position:absolute;width:120px;height:120px;border-radius:50%;filter:blur(18px);opacity:.75}
+.floor.go .l{animation:disco 1.2s infinite alternate}
+.floor .t{position:relative}
+@keyframes disco{0%{transform:translate(-120px,-20px)}50%{transform:translate(90px,30px)}100%{transform:translate(140px,-30px)}}
+.choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.choice .gbtn{min-height:160px}.choice .gbtn i{font-size:52px}.choice .gbtn b{font-size:22px}
+.party{position:fixed;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center;z-index:20}
+.party div{background:var(--sun);color:#2a1430;font-size:clamp(28px,8vw,48px);font-weight:700;padding:18px 30px;border-radius:30px;box-shadow:0 12px 0 var(--pinkd);animation:pop .9s ease both;text-align:center;max-width:90vw}
+@keyframes pop{0%{transform:scale(.3) rotate(-10deg);opacity:0}40%{transform:scale(1.1) rotate(4deg);opacity:1}100%{transform:scale(1);opacity:1}}
+.bounce{animation:bnc .5s ease}
+@keyframes bnc{30%{transform:scale(1.12) rotate(-3deg)}60%{transform:scale(.96)}}
+.log{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px;font-size:15px;margin:12px 0;overflow-wrap:anywhere;text-align:start}
+details{margin-top:24px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 16px}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+.small{font-size:15px;color:var(--soft)}
+.stat{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;margin:10px 0}
+.stat div{background:var(--bg);border-radius:10px;padding:6px;text-align:center;font-size:13px}
+.stat b{display:block;font-size:20px}
+.hide{display:none!important}
+@media(max-width:600px){.games{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:minmax(0,1fr)}.hero .cardS{display:none}
+.strip{grid-template-columns:repeat(9,minmax(0,1fr))}.snd,.moves{gap:8px}.mv{min-height:116px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1>האנגלית של אווה</h1><div class="pills"><span class="pill" id="stars">⭐ 0</span><span class="pill hide" id="clock">10:00</span></div></header>
+<div class="steps hide" id="steps"></div>
+<main id="view"></main>
+<div class="party hide" id="party"><div id="partyT"></div></div>
+
+<script>
+{
+const COLS=['#E63946','#EE7B30','#D99A00','#2A9D8F','#457B9D','#8E44AD','#FF6FB5'];
+const L=[
+['a','apple','🍎','נוגסות בתפוח דמיוני','🍎'],['b','bus','🚌','מקפיצות כדור','⚽'],['c','cat','🐱','מגרדות כמו חתול','🐾'],['d','dog','🐶','מתופפות על תוף','🥁'],
+['e','egg','🥚','שוברות ביצה לקערה','🍳'],['f','fish','🐟','שוחות כמו דג','🌊'],['g','gift','🎁','פותחות מתנה','🎀'],['h','hat','🎩','מתנשפות אחרי ריצה','🏃‍♀️'],
+['i','insect','🐛','זוחלות באצבעות על היד','🐜'],['j','jump','🤸','קופצות במקום','🦘'],['k','king','👑','שמות כתר על הראש','👑'],['l','leg','🦵','מלקקות גלידה','🍦'],
+['m','moon','🌙','משפשפות את הבטן, ממממ','😋'],['n','nut','🥜','מנידות ראש לא-לא','🙅‍♀️'],['o','octopus','🐙','מנופפות בשמונה זרועות','🙌'],['p','pig','🐷','מכבות נר בנשיפה','🕯️'],
+['q','queen','👸','מנופפות כמו מלכה','👋'],['r','rabbit','🐰','קופצות כמו ארנב','🐇'],['s','sun','☀️','מתפתלות כמו נחש, ססס','🐍'],['t','tiger','🐯','מתופפות באצבעות על השולחן','✋'],
+['u','umbrella','☂️','פותחות מטרייה מעל הראש','☔'],['v','van','🚐','נוהגות בהגה','🚗'],['w','web','🕸️','נושבות כמו רוח','🌬️'],['x','box','📦','מצלמות תמונה, קס','📸'],
+['y','yo-yo','🪀','משחקות ביויו','🪀'],['z','zebra','🦓','מזמזמות כמו דבורה','🐝']
+].map(([k,w,e,mv,me],i)=>({k,w,e,mv,me,n:i+1,c:COLS[i%7],d:k.toUpperCase()+k,f:k==='q'?'qu':k}));
+const byK=Object.fromEntries(L.map(x=>[x.k,x]));
+const G=[['s','a','t','p'],['i','n','m','d'],['g','o','c','k'],['e','u','r'],['h','b','f','l'],['j','v','w','x'],['y','z','q']];
+const W=[['sat','🪑',0],['pin','📌'],['map','🗺️'],['sad','😢'],['pan','🍳'],['pig','🐷'],['dog','🐶'],['cat','🐱'],['top','🔝'],['cap','🧢'],['duck','🦆'],['sock','🧦'],['bed','🛏️'],['sun','☀️'],['cup','☕'],['hen','🐔'],['ten','🔟'],['red','🔴'],['run','🏃'],['bus','🚌'],['hat','🎩'],['fish','🐟'],['bag','👜'],['bat','🦇'],['log','🪵'],['fox','🦊'],['box','📦'],['web','🕸️'],['van','🚐'],['jet','✈️'],['zip','🤐'],['yak','🐃'],['six','6️⃣']].filter(x=>x[2]!==0);
+const MOVES=['קפיצה! 🦘','סיבוב! 💫','ידיים למעלה! 🙌','ריקוד שמח! 💃','שתי מחיאות כפיים! 👏','תנועת כוכבת! ⭐','קידה של מלכה! 👸'];
+const KEY='eva-english-v2',$=id=>document.getElementById(id),V=$('view');
+const today=()=>new Date().toLocaleDateString('he-IL');
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- state ---------- */
+let S={open:1,stars:0,intro:[],stat:{},good:0,journal:[],det:0};
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v)S=Object.assign(S,v)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const known=()=>L.filter(x=>S.intro.includes(x.k)).map(x=>x.k);
+const openSet=()=>G.slice(0,S.open).flat();
+const pool=()=>{const k=known();return k.length?k:G[0]};
+const nextNew=()=>openSet().find(k=>!S.intro.includes(k));
+const learn=k=>{if(!S.intro.includes(k)){S.intro.push(k);save()}};
+$('stars').textContent='⭐ '+S.stars;
+
+/* ---------- audio: recorded clips ---------- */
+const P=new Audio();P.preload='auto';let Q=[],qT=null,warming=false,unlocked=false;
+function play(names){clearTimeout(qT);warming=false;P.muted=false;Q=names.slice();try{P.pause()}catch(e){}next()}
+function next(){const n=Q.shift();if(!n)return;P.src='audio/'+n+'.mp3';const p=P.play();if(p&&p.catch)p.catch(()=>{})}
+P.onended=()=>{qT=setTimeout(next,280)};
+const sndOf=k=>'s_'+byK[k].f, wordOf=k=>'w_'+byK[k].w;
+const hear=k=>play([sndOf(k),sndOf(k),wordOf(k)]);
+let ac=null;const ctx=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}return ac};
+function unlock(){ctx();if(unlocked)return;unlocked=true;warming=true;P.src='audio/freeze.mp3';P.muted=true;const p=P.play();
+  const done=()=>{if(warming){P.pause();P.muted=false}warming=false};if(p&&p.then)p.then(done,()=>{P.muted=false;unlocked=false});else done()}
+document.addEventListener('pointerdown',unlock,{capture:true});
+function tone(f,t,d,type='sine',v=.25){const a=ctx();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,a.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t+d);o.connect(g).connect(a.destination);o.start(a.currentTime+t);o.stop(a.currentTime+t+d+.05)}
+const chime=()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.09,.25,'triangle'));
+let beat=null;
+function startBeat(){ctx();let n=0;const mel=[392,440,523,440,587,523,440,392];stopBeat();beat=setInterval(()=>{tone(n%2?160:60,0,.15,'sine',.45);if(n%2)tone(2000,0,.04,'square',.04);tone(mel[n%8],0,.2,'triangle',.1);n++},270)}
+const stopBeat=()=>{clearInterval(beat);beat=null};
+
+/* ---------- ui helpers ---------- */
+const card=(k,cls='',attr='')=>{const x=byK[k];return `<div class="cardS ${cls}" style="background:${x.c};--c:${x.c}" ${attr}><span class="no">${x.n}</span><div class="in en">${x.d}</div></div>`};
+const cardBtn=(k,cls='')=>{const x=byK[k];return `<button class="cardS ${cls}" style="background:${x.c};--c:${x.c}" data-k="${k}" aria-label="${x.d}"><span class="no">${x.n}</span><span class="in en">${x.d}</span></button>`};
+function party(t){$('partyT').textContent=t;$('party').classList.remove('hide');clearTimeout(party.t);party.t=setTimeout(()=>$('party').classList.add('hide'),1300)}
+function star(){S.stars++;$('stars').textContent='⭐ '+S.stars;save()}
+function record(k,ok){const s=S.stat[k]=S.stat[k]||[0,0];s[1]++;if(ok)s[0]++;
+  if(sess){sess.tries++;if(ok){sess.ok++;sess.hits[k]=(sess.hits[k]||0)+1}if(G[S.open-1].includes(k)){sess.gt++;if(ok)sess.go++}}save()}
+const win=(k,el)=>{record(k,true);chime();star();party(pick(MOVES));if(el)el.classList.add('bounce')};
+const top=(title,sub)=>`<div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 style="margin:0">${title}</h2>${sess?'':'<button class="ghost" data-back>חזרה</button>'}</div>${sub?`<p class="sub">${sub}</p>`:''}`;
+function bindBack(){V.querySelectorAll('[data-back]').forEach(b=>b.onclick=home)}
+let stopGame=()=>{};
+function setView(html){stopGame();stopGame=()=>{};stopBeat();V.innerHTML=html;bindBack();window.scrollTo(0,0)}
+
+/* ---------- home ---------- */
+function home(){sess=null;$('steps').classList.add('hide');$('clock').classList.add('hide');
+  const nn=nextNew(),kn=known();
+  setView(`<section class="hero"><div><h2>מוכנה להופעה?</h2><p>${nn?`היום מחכה לך אות חדשה. מתחילים בשיר, ממשיכים במשחק, ובסוף את המורה של אמא.`:'היום מתאמנים על כל האותיות שלך.'}</p>
+    <button class="big-btn" id="go">💃 מתחילים מפגש של 10 דקות</button><div class="row" style="margin-top:12px"><button class="ghost" id="hard">יום קשה: 3 דקות</button></div></div>
+    ${card(nn||kn[kn.length-1]||'s')}</section>
+  <h3>משחקים</h3><div class="games">
+    ${[['detective','🕵️‍♀️','בלשית האותיות','בודקות אילו אותיות את כבר יודעת'],['song','🎤','שיר האותיות','שרות ורוקדות את כל האותיות'],['hunt','🔎','ציד כרטיסים','שומעות צליל ומוצאות כרטיס'],
+      ['simon','🙋‍♀️','סיימון אומר','איזו תנועה שייכת לצליל?'],['freeze','🧊','ריקוד הקפאה','רוקדות, עוצרות, מוצאות'],['blend','🧩','בונים מילים','מחברות צלילים למילה']]
+      .map(([g,i,b,s])=>`<button class="gbtn ${g==='blend'&&blendWords().length<3?'off':''}" data-g="${g}"><i>${i}</i><b>${b}</b><span>${s}</span></button>`).join('')}</div>
+  <h3>האותיות שלי</h3><div class="strip" dir="ltr">${L.map(x=>`<div class="mini en ${S.intro.includes(x.k)?'on':''}" style="${S.intro.includes(x.k)?'background:'+x.c:''}">${x.k}</div>`).join('')}</div>
+  <p class="small">${kn.length} מתוך 26 אותיות. הקבוצה הבאה נפתחת אחרי שני מפגשים ברצף עם 90% הצלחה.</p>
+  <details><summary>לאמא</summary>${parent()}</details>`);
+  $('go').onclick=()=>startSession('full');$('hard').onclick=()=>startSession('hard');
+  V.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>GAMES[b.dataset.g]());bindParent()}
+
+/* ---------- parent area ---------- */
+function parent(){const st=L.map(x=>{const s=S.stat[x.k];return s?`<div class="en"><b style="color:${x.c}">${x.d}</b>${s[0]}/${s[1]}</div>`:''}).join('');
+  return `<p class="small">ההתקדמות נשמרת בטלפון הזה בלבד. קבוצות פתוחות: ${S.open} מתוך ${G.length} (<span class="en">${G.slice(0,S.open).map(g=>g.join(' ')).join(' / ')}</span>).</p>
+  <div class="row"><button class="ghost" id="pMinus">סגירת קבוצה</button><button class="ghost" id="pPlus">פתיחת קבוצה</button><button class="ghost" id="pTest">🔊 בדיקת סאונד</button></div>
+  <h3>הצלחות לפי אות</h3>${st?`<div class="stat">${st}</div>`:'<p class="small">עדיין אין תשובות.</p>'}
+  <h3>יומן</h3>${S.journal.length?`<div class="log" id="jr">${S.journal.slice(-14).map(esc).join('<br>')}</div><button class="ghost" id="pCopy">העתקת היומן</button>`:'<p class="small">היומן יתמלא אחרי המפגש הראשון.</p>'}
+  <div class="row" style="margin-top:14px"><button class="ghost" id="pReset">איפוס הכול</button></div>`}
+function bindParent(){$('pPlus').onclick=()=>{if(S.open<G.length){S.open++;save();home()}};$('pMinus').onclick=()=>{if(S.open>1){S.open--;save();home()}};
+  $('pTest').onclick=()=>{chime();setTimeout(()=>play(['w_apple']),600)};
+  if($('pCopy'))$('pCopy').onclick=()=>navigator.clipboard.writeText(S.journal.join('\n')).then(()=>$('pCopy').textContent='הועתק ✓',()=>{});
+  let sure=0;$('pReset').onclick=()=>{if(!sure++){$('pReset').textContent='בטוחה? ללחוץ שוב';return}S={open:1,stars:0,intro:[],stat:{},good:0,journal:[],det:0};save();$('stars').textContent='⭐ 0';home()}}
+
+/* ---------- game: detective (which sound belongs to this card) ---------- */
+function detective(onDone){let i=0;const order=L.map(x=>x.k);let found=[];
+  const show=()=>{if(i>=order.length){i=0;S.det=0;save();return end()}if(sess&&sess.phaseOver)return end();
+    const k=order[i],others=shuffle(L.map(x=>x.k).filter(o=>o!==k&&byK[o].f!==byK[k].f)).slice(0,2),opts=shuffle([k,...others]);
+    setView(top('בלשית האותיות','מקשיבות לשלושה צלילים. איזה מהם שייך לכרטיס?')+`<div class="spot">${card(k)}</div>
+      <div class="snd">${opts.map((o,j)=>`<div><button class="ear" data-o="${o}">🔊<br><small>${j+1}</small></button><button class="pick" data-o="${o}">זה!</button></div>`).join('')}</div>
+      <div class="row" style="justify-content:center;margin-top:16px"><button class="ghost" id="pass">פאס</button><button class="ghost" id="enough">מספיק להיום</button></div><div class="msg" id="m"></div>`);
+    V.querySelectorAll('.ear').forEach(b=>b.onclick=()=>play([sndOf(b.dataset.o)]));
+    V.querySelectorAll('.pick').forEach(b=>b.onclick=()=>{if(b.dataset.o===k){learn(k);found.push(k);win(k);V.querySelector(`.ear[data-o="${k}"]`).classList.add('ok');play([sndOf(k),wordOf(k)]);setTimeout(()=>{i++;S.det=i;save();show()},1700)}
+      else{record(k,false);$('m').textContent='לא נורא, ממשיכות';setTimeout(()=>{i++;show()},900)}});
+    $('pass').onclick=()=>{i++;show()};$('enough').onclick=end};
+  const end=()=>{S.det=i>=order.length?0:i;save();if(onDone)return onDone();setView(top('כל הכבוד, בלשית!')+`<p class="center word">מצאת ${found.length} אותיות 🕵️‍♀️</p><div class="row" style="justify-content:center">${found.map(k=>`<div style="width:80px;--fs:30px">${card(k)}</div>`).join('')}</div>`)};
+  i=S.det||0;show()}
+
+/* ---------- game: letter song (warm-up) ---------- */
+function song(onDone){const ks=pool();let i=0,t=null;
+  setView(top('שיר האותיות','שרות את הצליל ועושות את התנועה של כל אות')+`<div class="spot" id="sp"></div><div class="center"><button class="ghost" id="stop">${onDone?'ממשיכות':'סיום'}</button></div>`);
+  startBeat();
+  const step=()=>{if(i>=ks.length*2||(sess&&sess.phaseOver)){stopBeat();return onDone?onDone():home()}const k=ks[i%ks.length],x=byK[k];
+    $('sp').innerHTML=card(k,'bounce')+`<div class="word en">${x.e} ${x.w}</div><div class="move">${x.me} ${x.mv}</div>`;play([sndOf(k),sndOf(k),wordOf(k)]);i++;t=setTimeout(step,3600)};
+  stopGame=()=>{clearTimeout(t);stopBeat()};$('stop').onclick=()=>{stopGame();onDone?onDone():home()};setTimeout(step,500)}
+
+/* ---------- new letter intro ---------- */
+function intro(k,onDone){const x=byK[k];
+  setView(top('אות חדשה! ✨','מקשיבות, אומרות בקול, ועושות את התנועה')+`<div class="spot">${card(k,'bounce')}<div class="word en">${x.e} ${x.w}</div><div class="move">${x.me} ${x.mv}</div>
+    <div class="row" style="justify-content:center"><button class="play" id="h1">🔊 שומעות</button></div></div><button class="big-btn teal" id="ok">עשיתי את התנועה ✓</button>`);
+  $('h1').onclick=()=>hear(k);setTimeout(()=>hear(k),500);$('ok').onclick=()=>{learn(k);if(sess)sess.newL=k;chime();star();party('יש לך אות חדשה! 🎉');setTimeout(onDone||home,1300)}}
+
+/* ---------- questions ---------- */
+function ask(n){const p=pool(),newest=p.filter(k=>G[S.open-1].includes(k));const t=(newest.length&&Math.random()<.6)?pick(newest):pick(p);
+  const others=shuffle(L.map(x=>x.k).filter(k=>k!==t&&byK[k].f!==byK[t].f&&(p.includes(k)||p.length<n))).slice(0,n-1);
+  while(others.length<n-1){const o=pick(L).k;if(o!==t&&!others.includes(o))others.push(o)}return{t,opts:shuffle([t,...others])}}
+
+/* ---------- game: card hunt ---------- */
+function hunt(){let q;const p=pool();
+  const round=()=>{q=ask(3);const t=q.t;
+    setView(top('ציד כרטיסים','איפה הצליל? לוחצות על הכרטיס הנכון')+`<div class="center" style="margin-bottom:14px"><button class="play" id="again">🔊 איפה הצליל של ${byK[t].e}?</button></div>
+      <div class="board" dir="ltr">${L.map(x=>p.includes(x.k)||q.opts.includes(x.k)?cardBtn(x.k):card(x.k,'lock')).join('')}</div><div class="msg" id="m"></div>`);
+    $('again').onclick=()=>play([sndOf(t),wordOf(t)]);setTimeout(()=>play([sndOf(t),sndOf(t),wordOf(t)]),300);
+    V.querySelectorAll('button.cardS').forEach(b=>b.onclick=()=>{if(b.classList.contains('no-ans'))return;
+      if(b.dataset.k===t){b.classList.add('ok');win(t,b);setTimeout(()=>gameNext(round),1700)}else{record(t,false);b.classList.add('no-ans');$('m').textContent='כמעט! מקשיבות שוב';play([sndOf(t),wordOf(t)])}})};
+  round()}
+
+/* ---------- game: simon says (sound → movement) ---------- */
+function simon(){const round=()=>{const q=ask(3),t=q.t;
+  setView(top('סיימון אומר','מקשיבות לצליל ובוחרות את התנועה שלו')+`<div class="center" style="margin-bottom:14px"><button class="play" id="again">🔊 סיימון אומר: עשי את התנועה של...</button></div>
+    <div class="moves">${q.opts.map(k=>`<button class="mv" data-k="${k}"><i>${byK[k].me}</i>${byK[k].mv}</button>`).join('')}</div><div class="msg" id="m"></div>`);
+  $('again').onclick=()=>play([sndOf(t),sndOf(t)]);setTimeout(()=>play([sndOf(t),sndOf(t)]),300);
+  V.querySelectorAll('.mv').forEach(b=>b.onclick=()=>{if(b.classList.contains('no-ans'))return;
+    if(b.dataset.k===t){b.classList.add('ok');record(t,true);chime();star();play([sndOf(t),wordOf(t)]);party('עכשיו עושות את התנועה! '+byK[t].me);setTimeout(()=>gameNext(round),2200)}
+    else{record(t,false);b.classList.add('no-ans');$('m').textContent='עוד פעם מקשיבות';play([sndOf(t),sndOf(t)])}})};round()}
+
+/* ---------- game: freeze dance ---------- */
+function freeze(){let q=null,tm=null,tm2=null;
+  setView(top('ריקוד הקפאה','רוקדות עם המוזיקה. כשהיא נעצרת: קופאות, מקשיבות ומוצאות את האות')+`<div class="floor" id="fl"><span class="l" style="background:#ff3d7f;top:10px;left:40%"></span><span class="l" style="background:#ffd23f;top:40px;left:20%"></span><span class="l" style="background:#2A9D8F;top:20px;left:60%"></span><span class="t" id="ft">מוכנה?</span></div>
+    <div class="center" style="margin-bottom:14px"><button class="play" id="st">🎵 מתחילות לרקוד</button><button class="play hide" id="ag">🔊 שוב</button></div><div class="opts" id="op"></div><div class="msg" id="m"></div>`);
+  const dance=()=>{if(!$('fl'))return;$('op').innerHTML='';$('m').textContent='';$('st').classList.add('hide');$('ag').classList.add('hide');$('fl').classList.add('go');$('ft').textContent='רוקדות! 💃';startBeat();
+    tm=setTimeout(()=>{stopBeat();$('fl').classList.remove('go');$('ft').innerHTML='<span class="en">FREEZE!</span> 🧊';play(['freeze']);q=ask(3);
+      tm2=setTimeout(()=>{play([sndOf(q.t),sndOf(q.t),wordOf(q.t)]);$('ag').classList.remove('hide');$('op').innerHTML=q.opts.map(k=>cardBtn(k)).join('');
+        V.querySelectorAll('#op .cardS').forEach(b=>b.onclick=()=>{if(b.classList.contains('no-ans'))return;
+          if(b.dataset.k===q.t){b.classList.add('ok');win(q.t,b);tm=setTimeout(()=>gameNext(dance),1800)}else{record(q.t,false);b.classList.add('no-ans');$('m').textContent='כמעט! מקשיבות שוב';play([sndOf(q.t),wordOf(q.t)])}})},1000)},4000+Math.random()*4000)};
+  stopGame=()=>{clearTimeout(tm);clearTimeout(tm2);stopBeat()};$('st').onclick=dance;$('ag').onclick=()=>q&&play([sndOf(q.t),wordOf(q.t)])}
+
+/* ---------- game: blending ---------- */
+const split=w=>{const o=[];for(let i=0;i<w.length;i++){if(w.slice(i,i+2)==='ck'){o.push('ck');i++}else o.push(w[i])}return o};
+const blendWords=()=>{const k=known();return W.filter(([w])=>split(w).every(p=>p==='ck'?k.includes('c')&&k.includes('k'):k.includes(p)))};
+function blend(){const ok=blendWords();
+  if(ok.length<3){setView(top('בונים מילים')+`<p class="center word">המשחק הזה נפתח כשתדעי עוד כמה אותיות 🧩</p><p class="center sub">בינתיים, ריקוד הקפאה!</p>`);return}
+  const round=()=>{const w=pick(ok),parts=split(w[0]),pics=shuffle([w,...shuffle(ok.filter(x=>x!==w)).slice(0,2)]);let done=false;
+    setView(top('בונים מילים','לוחצות על כל אות ושומעות את הצליל, ואז מחברות')+`<div class="tiles">${parts.map(k=>`<button class="tile" data-k="${k}">${k}</button>`).join('')}</div>
+      <div class="center" style="margin-bottom:14px"><button class="play" id="join">🎶 מחברות!</button></div><p class="sub center">איזו תמונה זו המילה?</p>
+      <div class="pics">${pics.map(([x,e])=>`<button class="pic" data-w="${x}">${e}</button>`).join('')}</div><div class="msg" id="m"></div>`);
+    V.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{t.classList.add('hit');play(['s_'+(t.dataset.k==='ck'?'ck':byK[t.dataset.k].f)])});
+    $('join').onclick=()=>{V.querySelectorAll('.tile').forEach(t=>t.classList.add('hit'));play([...parts.map(k=>'s_'+(k==='ck'?'ck':byK[k].f)),'w_'+w[0],'w_'+w[0]])};
+    V.querySelectorAll('.pic').forEach(p=>p.onclick=()=>{if(done||p.classList.contains('no-ans'))return;
+      if(p.dataset.w===w[0]){done=true;p.classList.add('ok');if(sess){sess.tries++;sess.ok++}chime();star();play(['w_'+w[0]]);party(pick(MOVES));setTimeout(()=>gameNext(round),2000)}
+      else{if(sess)sess.tries++;p.classList.add('no-ans');$('m').textContent='עוד פעם מחברות את הצלילים'}})};round()}
+
+const GAMES={detective:()=>detective(),song:()=>song(),hunt,simon,freeze,blend};
+const GNAME={hunt:['🔎','ציד כרטיסים'],simon:['🙋‍♀️','סיימון אומר'],freeze:['🧊','ריקוד הקפאה'],blend:['🧩','בונים מילים']};
+
+/* ---------- guided session ---------- */
+let sess=null,tick=null;
+const fmt=s=>Math.floor(s/60)+':'+String(Math.max(0,s%60)).padStart(2,'0');
+function gameNext(fn){if(sess&&sess.phaseOver){sess.phaseOver=false;return nextPhase()}fn()}
+function startSession(kind){ctx();const first=!S.intro.length;
+  const ph=kind==='hard'?[['warm',100],['teach',80]]:first?[['check',240],['new',240],['teach',90]]:[['warm',100],['new',300],['teach',110]];
+  sess={kind,ph,i:-1,left:kind==='hard'?180:600,ok:0,tries:0,go:0,gt:0,hits:{},newL:null,phaseOver:false};
+  $('clock').classList.remove('hide');clearInterval(tick);
+  tick=setInterval(()=>{if(!sess)return clearInterval(tick);sess.left--;sess.pLeft--;$('clock').textContent=fmt(sess.left);
+    if(sess.left<=0){clearInterval(tick);return finish()}
+    if(sess.pLeft<=0&&!sess.phaseOver){sess.phaseOver=true}},1000);
+  nextPhase()}
+function steps(){const names={warm:'חימום',check:'בלשית',new:'חדש',teach:'המורה',end:'סיום'};
+  $('steps').innerHTML=[...sess.ph.map(p=>p[0]),'end'].map((p,j)=>`<span class="${j<sess.i?'done':j===sess.i?'on':''}">${names[p]}</span>`).join('');$('steps').classList.remove('hide')}
+function nextPhase(){if(!sess)return;sess.i++;sess.phaseOver=false;if(sess.i>=sess.ph.length)return finish();
+  const [id,t]=sess.ph[sess.i];sess.pLeft=t;steps();
+  if(id==='warm')song(nextPhase);
+  if(id==='check')detective(nextPhase);
+  if(id==='new'){const nn=nextNew();nn?intro(nn,choose):choose()}
+  if(id==='teach')teach()}
+function choose(){const avail=['hunt','simon','freeze'].concat(blendWords().length>=3?['blend']:[]);const [a,b]=shuffle(avail);
+  setView(`<h2 class="center">מה בוחרים?</h2><p class="sub center">מתחילות ב${GNAME[a][1]} או ב${GNAME[b][1]}?</p><div class="choice">${[a,b].map(g=>`<button class="gbtn" data-g="${g}"><i>${GNAME[g][0]}</i><b>${GNAME[g][1]}</b></button>`).join('')}</div>`);
+  V.querySelectorAll('[data-g]').forEach(x=>x.onclick=()=>GAMES[x.dataset.g]())}
+function teach(){const k=sess.newL||known().slice(-1)[0]||'s',x=byK[k];
+  setView(`<h2 class="center">עכשיו את המורה! 👩‍🏫</h2><p class="sub center">קראי לאמא ולמדי אותה את האות: תגידי את הצליל ותראי לה את התנועה.</p>
+    <div class="spot">${card(k,'bounce')}<div class="word en">${x.e} ${x.w}</div><div class="move">${x.me} ${x.mv}</div><button class="play" id="h">🔊 תזכורת</button></div>
+    <button class="big-btn teal" id="done">לימדתי את אמא ✓</button>`);
+  $('h').onclick=()=>hear(k);$('done').onclick=()=>{chime();star();party('מורה מעולה! 🌟');setTimeout(finish,1300)}}
+function finish(){if(!sess)return;clearInterval(tick);stopGame();stopBeat();const s=sess;sess=null;
+  const mins=Math.max(1,Math.round(((s.kind==='hard'?180:600)-s.left)/60));
+  let note='';
+  if(s.kind!=='hard'){if(s.gt>=8&&s.go/s.gt>=.9){S.good++;if(S.good>=2&&S.open<G.length){S.open++;S.good=0;note='קבוצה חדשה נפתחה: '+G[S.open-1].join(' ')}}else if(s.gt>=8)S.good=0}
+  const hits=Object.keys(s.hits).map(k=>byK[k].d);
+  const praise=s.newL?`למדת את ${byK[s.newL].d} עם התנועה, ועשית אותה כמו רקדנית.`:s.ok?`הקשבת עד הסוף וזיהית ${hits.length} אותיות.`:'הגעת, שרת ורקדת. זה מה שחשוב היום.';
+  const line=`📌 ${today()} | אווה | אנגלית${s.kind==='hard'?' (יום קשה)':''} | ${mins} דק' | ${s.newL?'אות חדשה: '+byK[s.newL].d+'; ':''}זוהו: ${hits.join(', ')||'אין'} | הצלחה: ${s.ok}/${s.tries}${note?' | '+note:''}`;
+  S.journal.push(line);save();
+  $('steps').classList.add('hide');$('clock').classList.add('hide');
+  setView(`<div class="spot"><div style="font-size:70px">🌟</div><h2 class="center">עצרנו בשיא!</h2><p class="center word" style="font-size:22px">${esc(praise)}</p>
+    ${note?`<p class="center move">🎉 ${esc(note)}</p>`:''}<p class="center sub">עשינו את זה. מחר ב-18:00.</p></div>
+    <button class="big-btn" id="h">לדף הבית</button><div class="log">${esc(line)}</div><button class="ghost" id="cp">העתקת שורת היומן</button>`);
+  chime();$('h').onclick=home;$('cp').onclick=()=>navigator.clipboard.writeText(line).then(()=>$('cp').textContent='הועתק ✓',()=>{})}
+
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopBeat();try{P.pause()}catch(e){}save()}});
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+home();
+}
+</script>
+</body>
+</html>
